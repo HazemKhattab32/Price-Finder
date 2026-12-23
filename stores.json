@@ -1,0 +1,20 @@
+[
+ {
+  "name": "Makers Electronics",
+  "type": "auto",
+  "base": "https://makerselectronics.com",
+  "categories": [
+   "electronics"
+  ],
+  "currency": "EGP"
+ },
+ {
+  "name": "Most Electronics",
+  "type": "auto",
+  "base": "https://mostelectronic.com",
+  "categories": [
+   "electronics"
+  ],
+  "currency": "EGP"
+ }
+]

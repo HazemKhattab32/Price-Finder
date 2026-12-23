@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)">
+<title>Price Finder · Electronics & Hardware Price Comparison</title>
+<style>
+:root{
+  --canvas:#f7f8fa;--panel:#fff;--surface:#f2f4f7;--raised:#fff;--row-hover:#f4f5f8;
+  --ink:#111319;--ink-2:#3e444f;--muted:#6a717d;
+  --line:#e7e9ee;--line-2:#dbdfe6;
+  --accent:#4f46e5;--accent-line:#c9c5fb;--accent-wash:#f1f0ff;
+  --ok:#0f7a52;--ok-wash:#eaf6f0;--ok-line:#c9e6d9;
+  --warn:#8a5a00;--warn-wash:#fdf6e4;--warn-line:#eee0bc;
+  --err:#b3261e;--err-wash:#fdecea;--err-line:#f2cdc9;
+  --skel-lo:#f1f3f7;--skel-hi:#e3e6ed;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --canvas:#08090b;--panel:#0e1013;--surface:#15171b;--raised:#1d2026;--row-hover:#101215;
+    --ink:#f1f3f6;--ink-2:#c6ccd4;--muted:#8b929d;
+    --line:#1c1f24;--line-2:#2a2e35;
+    --accent:#8b93ff;--accent-line:#3b3f6b;--accent-wash:#171a2e;
+    --ok:#4ecf9b;--ok-wash:#0f241c;--ok-line:#1e4636;
+    --warn:#e0b552;--warn-wash:#221c0e;--warn-line:#443617;
+    --err:#ff8b81;--err-wash:#25120f;--err-line:#4e2620;
+    --skel-lo:#14171c;--skel-hi:#262b34;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--canvas);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+}
+.wrap{width:100%;max-width:1000px;margin:0 auto;padding:0 20px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:5px}
+::selection{background:var(--accent-wash);color:var(--ink)}
+
+/* ---------------- panel (his hero) ---------------- */
+.hero{background:var(--panel);border-bottom:1px solid var(--line);padding:20px 0 22px}
+.hero .wrap{max-width:none;margin:0;padding:0 20px}
+.logo{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+}
+.logo i{
+  display:grid;place-items:center;width:22px;height:22px;border-radius:5px;font-style:normal;font-size:11px;
+  background:var(--surface);border:1px solid var(--line-2);color:var(--ink-2);
+}
+h1{margin:14px 0 6px;font-size:clamp(1.25rem,2.2vw,1.4rem);line-height:1.25;letter-spacing:-.022em;font-weight:650}
+.sub{margin:0 0 18px;font-size:12.5px;line-height:1.55;color:var(--muted)}
+
+.cats{
+  display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;
+  background:var(--surface);border:1px solid var(--line);border-radius:9px;
+}
+.cats button{
+  min-width:0;min-height:34px;padding:0 8px;border:0;border-radius:7px;background:transparent;
+  color:var(--muted);font:inherit;font-size:11.5px;font-weight:600;white-space:nowrap;cursor:pointer;
+  transition:background .15s ease,color .15s ease;
+}
+.cats button:hover{color:var(--ink-2)}
+.cats button.on{background:var(--raised);color:var(--ink);box-shadow:0 0 0 1px var(--line-2)}
+
+form{display:flex;gap:6px;margin:12px 0 10px}
+form input{
+  flex:1 1 auto;min-width:0;min-height:40px;padding:0 11px;
+  border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);
+  font:inherit;font-size:13.5px;outline:0;transition:border-color .15s ease,box-shadow .15s ease;
+}
+form input::placeholder{color:var(--muted)}
+form input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-wash)}
+form button{
+  flex:0 0 auto;min-height:40px;padding:0 14px;border:1px solid var(--accent-line);border-radius:8px;
+  background:var(--accent-wash);color:var(--accent);font:inherit;font-size:12px;font-weight:650;cursor:pointer;
+  transition:filter .15s ease;
+}
+form button:hover{filter:brightness(1.12)}
+
+.seg{
+  display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;margin:0 0 14px;
+  background:var(--surface);border:1px solid var(--line);border-radius:8px;
+}
+.seg button{
+  min-width:0;min-height:30px;padding:0 6px;border:0;border-radius:6px;background:transparent;
+  color:var(--muted);font:inherit;font-size:10.5px;font-weight:600;white-space:nowrap;cursor:pointer;
+  transition:background .15s ease,color .15s ease;
+}
+.seg button:hover{color:var(--ink-2)}
+.seg button.on{background:var(--raised);color:var(--ink);box-shadow:0 0 0 1px var(--line-2)}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px;padding-top:12px;border-top:1px solid var(--line)}
+.chip{
+  display:inline-flex;align-items:center;min-height:28px;padding:0 9px;
+  border:1px solid var(--line-2);border-radius:6px;background:transparent;color:var(--muted);
+  font:inherit;font-size:11px;font-weight:550;cursor:pointer;
+  transition:border-color .15s ease,color .15s ease,background .15s ease;
+}
+.chip:hover{border-color:var(--accent-line);color:var(--ink-2)}
+.chip.dark{border-color:var(--line-2);background:transparent;color:var(--ink-2)}
+.chip.dark:hover{border-color:var(--accent-line);color:var(--accent);background:var(--accent-wash)}
+
+/* ---------------- messages ---------------- */
+.banner{margin:0 0 14px;padding:9px 12px;border-radius:7px;font-size:12.5px;line-height:1.5;display:none}
+.banner.demo{display:block;background:var(--warn-wash);border:1px solid var(--warn-line);color:var(--warn)}
+.banner.err{display:block;background:var(--err-wash);border:1px solid var(--err-line);color:var(--err)}
+code{background:var(--surface);border:1px solid var(--line);padding:1px 5px;border-radius:4px;font-size:.92em;color:var(--ink-2)}
+.note{margin:0 0 14px;font-size:12.5px;line-height:1.5;color:var(--ink-2)}
+.note:empty{display:none}
+.note span{color:var(--muted)}
+.note a{color:var(--accent);text-underline-offset:2px}
+
+/* ---------------- toolbar ---------------- */
+.bar{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 10px}
+.bar b{font-size:12.5px;font-weight:650;letter-spacing:.01em}
+.bar span{color:var(--muted);font-size:12px}
+select{
+  -webkit-appearance:none;appearance:none;min-height:30px;padding:0 26px 0 9px;
+  border:1px solid var(--line-2);border-radius:7px;background-color:transparent;color:var(--ink-2);
+  font:inherit;font-size:11.5px;font-weight:550;cursor:pointer;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' fill='none' stroke='%236a717d' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M1 1.5 5 5.5 9 1.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 9px center;
+}
+select:hover{border-color:var(--accent-line)}
+@media(prefers-color-scheme:dark){
+  select{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' fill='none' stroke='%238b929d' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M1 1.5 5 5.5 9 1.5'/%3E%3C/svg%3E")}
+}
+
+/* ---------------- result rows ---------------- */
+.grid{display:block;border-top:1px solid var(--line);margin:0 0 36px}
+.card{
+  display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;
+  padding:13px 6px;border-bottom:1px solid var(--line);
+  transition:background .12s ease;
+}
+.card:hover{background:var(--row-hover)}
+.thumb{
+  display:grid;place-items:center;width:56px;height:56px;overflow:hidden;
+  background:var(--surface);border:1px solid var(--line);border-radius:6px;
+}
+.thumb img{display:block;width:100%;height:100%;object-fit:contain}
+.thumb span{font-size:20px;opacity:.45}
+.title{
+  font-size:13.5px;font-weight:550;line-height:1.35;letter-spacing:-.008em;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;margin-top:4px;font-size:11px;color:var(--muted)}
+.tag{
+  display:inline-flex;align-items:center;padding:1px 6px;border-radius:4px;white-space:nowrap;
+  border:1px solid var(--line-2);color:var(--ink-2);font-size:10.5px;font-weight:600;letter-spacing:.01em;
+}
+.tag.in{border-color:var(--ok-line);color:var(--ok)}
+.tag.out{border-color:var(--err-line);color:var(--err)}
+.buy{display:flex;align-items:center;justify-content:flex-end;gap:16px}
+.price{
+  min-width:92px;text-align:right;font-size:15px;font-weight:600;letter-spacing:-.01em;
+  color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.price.noprice{font-size:11.5px;font-weight:550;color:var(--muted);letter-spacing:0}
+.btns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:30px;padding:0 10px;
+  border:1px solid var(--line-2);border-radius:7px;background:transparent;color:var(--ink-2);
+  font:inherit;font-size:11.5px;font-weight:600;white-space:nowrap;text-decoration:none;cursor:pointer;
+  transition:border-color .15s ease,color .15s ease,background .15s ease;
+}
+.btn:hover{border-color:var(--accent-line);color:var(--accent)}
+.btn.pri{border-color:var(--accent-line);background:var(--accent-wash);color:var(--accent)}
+.btn.pri:hover{border-color:var(--accent);filter:brightness(1.08)}
+
+/* ---------------- sellers ---------------- */
+.sellers{display:none;grid-column:1/-1;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:8px 10px;border-radius:6px}
+.srow:nth-child(odd){background:var(--surface)}
+.srow.first{background:var(--ok-wash);box-shadow:inset 0 0 0 1px var(--ok-line)}
+.sname{font-size:12.5px;font-weight:650}
+.ssub{margin-top:2px;font-size:11px;color:var(--muted)}
+.sprice{font-size:12.5px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.badge{
+  display:inline-block;margin-left:7px;padding:1px 6px;border-radius:4px;vertical-align:1px;
+  background:var(--ok-wash);border:1px solid var(--ok-line);color:var(--ok);
+  font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+}
+
+/* ---------------- loading + empty ---------------- */
+.skel{
+  height:66px;border-bottom:1px solid var(--line);
+  background:linear-gradient(90deg,var(--skel-lo) 25%,var(--skel-hi) 37%,var(--skel-lo) 63%);
+  background-size:400% 100%;animation:sh 1.4s ease-in-out infinite;
+}
+@keyframes sh{0%{background-position:100% 0}100%{background-position:0 0}}
+.empty{display:block;padding:clamp(44px,11vh,104px) 16px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.65}
+.empty b{display:block;margin-bottom:5px;font-size:14px;font-weight:650;color:var(--ink);letter-spacing:-.01em}
+.sugs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px}
+
+footer{margin:0 auto;max-width:76ch;padding:0 20px 40px;color:var(--muted);font-size:11.5px;line-height:1.65}
+
+/* ---------------- desktop: two columns ---------------- */
+@media(min-width:960px){
+  #v-browse.on{
+    display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:1fr auto;
+    align-items:start;min-height:calc(100vh - var(--nav-h));
+  }
+  .hero{
+    grid-column:2;grid-row:1 / -1;position:sticky;top:var(--nav-h);
+    height:calc(100vh - var(--nav-h));overflow-y:auto;
+    border-bottom:0;border-left:1px solid var(--line);
+    padding:22px 22px 32px;
+  }
+  .hero .wrap{padding:0;max-width:none}
+  main.wrap{grid-column:1;grid-row:1;max-width:none;margin:0;padding:26px 32px 28px}
+  .empty{padding:clamp(56px,15vh,140px) 16px}
+  footer{grid-column:1;grid-row:2;max-width:none;margin:0;padding:0 32px 40px}
+}
+
+/* ---------------- phone ---------------- */
+@media(max-width:959px){
+  .hero{padding:16px 0 18px}
+  h1{margin:12px 0 6px}
+  .sub{margin-bottom:16px}
+  .cats button{min-height:44px;font-size:12px}
+  form input,form button{min-height:44px}
+  .seg button{min-height:44px;font-size:11px}
+  .chip{min-height:44px;padding:0 12px;font-size:12px}
+  .card{grid-template-columns:48px minmax(0,1fr);gap:10px 12px;padding:12px 2px}
+  .thumb{width:48px;height:48px}
+  .title{font-size:13px}
+  .buy{grid-column:1/-1;justify-content:space-between;gap:12px;padding-top:2px}
+  .price{min-width:0;text-align:left;font-size:15px}
+  .btn{min-height:44px;padding:0 14px;font-size:12px}
+  .srow{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:10px}
+  .srow .btn{grid-column:1/-1}
+  .srow .sprice{text-align:right}
+  .skel{height:84px}
+  .empty{padding:40px 14px}
+  select{min-height:44px}
+  footer{text-align:left;padding-bottom:36px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important}
+}
+
+/* 3D part viewer - additive, nothing above this line depends on it */
+.thumb,.title{cursor:pointer}
+.btn.b3d{letter-spacing:.06em;font-weight:600}
+.v3d{position:fixed;inset:0;z-index:120;display:none}
+.v3d.open{display:grid;place-items:center;padding:18px}
+.v3d-bd{position:absolute;inset:0;background:rgba(3,4,6,.74);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+.v3d-panel{position:relative;width:min(700px,100%);max-height:calc(100vh - 36px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line-2);border-radius:14px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+.v3d-head{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+.v3d-hx{min-width:0;flex:1}
+.v3d-k{font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.v3d-t{margin-top:3px;font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v3d-x{flex:0 0 auto;width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink-2);font-size:13px;line-height:1;cursor:pointer;font-family:inherit}
+.v3d-x:hover{border-color:var(--accent-line);color:var(--accent)}
+.v3d-stage{position:relative;flex:1 1 auto;min-height:0;aspect-ratio:16/11;background:radial-gradient(60% 70% at 50% 40%,var(--raised),var(--canvas) 78%);touch-action:none}
+.v3d-stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.v3d-fb{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:26px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6}
+.v3d.fb .v3d-fb{display:flex}
+.v3d.fb .v3d-stage canvas{display:none}
+.v3d.fb .v3d-foot{display:none}
+.v3d-panel:focus{outline:none}
+.v3d-fb img{width:96px;height:96px;object-fit:contain;border-radius:8px;background:var(--surface);border:1px solid var(--line)}
+.v3d-fb p{margin:0;max-width:32ch}
+.v3d-foot{padding:9px 14px;border-top:1px solid var(--line);font-size:10.5px;color:var(--muted);letter-spacing:.02em;background:var(--panel)}
+@media(max-width:560px){
+  .v3d.open{padding:0}
+  .v3d-panel{width:100%;height:100%;max-height:none;border:0;border-radius:0}
+  .v3d-stage{aspect-ratio:auto}
+  .v3d-x{width:44px;height:44px;font-size:15px}
+}
+
+/* ================= site shell: navbar + pages (added) ================= */
+:root{--nav-h:calc(56px + env(safe-area-inset-top))}
+html{scroll-padding-top:calc(var(--nav-h) + 12px);scroll-behavior:smooth}
+.wrap{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+.view{display:none}
+.view.on{display:block}
+
+.top{position:sticky;top:0;z-index:60;padding-top:env(safe-area-inset-top);
+  background:var(--panel);border-bottom:1px solid var(--line)}
+@supports (backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px)){
+  .top{background:color-mix(in srgb,var(--panel) 86%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px)}
+}
+.top-in{display:flex;align-items:center;gap:14px;height:56px;max-width:1400px;margin:0 auto;
+  padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
+.brand{display:inline-flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:700;letter-spacing:-.01em}
+.brand i{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;font-style:normal;font-size:13px;
+  background:var(--accent-wash);border:1px solid var(--accent-line);color:var(--accent)}
+.menu{display:flex;align-items:center;gap:2px;margin-left:auto}
+.menu a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:8px;color:var(--muted);
+  text-decoration:none;font-size:13px;font-weight:600;transition:color .15s,background .15s}
+.menu a:hover{color:var(--ink);background:var(--surface)}
+.menu a[aria-current=page]{color:var(--ink);background:var(--surface)}
+.menu .cta{margin-left:8px;border:1px solid var(--accent-line);background:var(--accent-wash);color:var(--accent)}
+.menu .cta:hover{background:var(--accent-wash);filter:brightness(1.1);color:var(--accent)}
+.menu em{margin-left:6px;padding:0 6px;border-radius:999px;font-style:normal;font-size:10.5px;line-height:17px;
+  background:var(--surface);border:1px solid var(--line-2);color:var(--muted)}
+.menu em:empty{display:none}
+.burger{display:none;margin-left:auto;position:relative;width:44px;height:44px;padding:0;border:1px solid var(--line-2);
+  border-radius:10px;background:var(--surface);cursor:pointer}
+.burger span{position:absolute;left:12px;right:12px;height:2px;border-radius:2px;background:var(--ink-2);transition:transform .2s,opacity .2s,top .2s}
+.burger span:nth-child(1){top:14px}.burger span:nth-child(2){top:21px}.burger span:nth-child(3){top:28px}
+.burger[aria-expanded=true] span:nth-child(1){top:21px;transform:rotate(45deg)}
+.burger[aria-expanded=true] span:nth-child(2){opacity:0}
+.burger[aria-expanded=true] span:nth-child(3){top:21px;transform:rotate(-45deg)}
+@media(max-width:759px){
+  .burger{display:block}
+  .menu{display:none;position:absolute;top:100%;left:0;right:0;margin:0;flex-direction:column;align-items:stretch;gap:2px;
+    padding:10px max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left));
+    background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 22px 36px -10px rgba(0,0,0,.35);
+    max-height:calc(100vh - var(--nav-h));overflow-y:auto}
+  .menu.open{display:flex}
+  .menu a{min-height:50px;padding:0 14px;font-size:15px}
+  .menu .cta{margin:8px 0 0;justify-content:center}
+}
+
+/* ---- home ---- */
+.home-hero{padding:clamp(36px,8vw,92px) 0 clamp(20px,4vw,40px)}
+.eyebrow{margin:0 0 14px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1.big{margin:0;font-size:clamp(2rem,6.4vw,3.9rem);line-height:1.04;letter-spacing:-.04em;font-weight:700;text-wrap:balance}
+h1.big span{color:var(--muted)}
+.lead{max-width:60ch;margin:16px 0 0;font-size:clamp(14px,1.9vw,16.5px);line-height:1.6;color:var(--ink-2)}
+.homecats{max-width:640px;margin-top:28px}
+form.home-search{display:flex;gap:8px;max-width:640px;margin:10px 0 0;padding:6px;background:var(--panel);
+  border:1px solid var(--line-2);border-radius:14px;box-shadow:0 14px 34px -16px rgba(0,0,0,.3)}
+form.home-search input{min-height:48px;padding:0 12px;border:0;background:transparent;font-size:16px}
+form.home-search input:focus{box-shadow:none}
+form.home-search button{min-height:48px;padding:0 20px;border-radius:10px;font-size:14px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;max-width:720px;margin-top:14px}
+.quick .chip{text-decoration:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;margin-top:clamp(26px,5vw,44px);
+  background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stat{padding:16px 18px;background:var(--panel)}
+.stat b{display:block;font-size:clamp(1.2rem,3vw,1.6rem);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stat span{font-size:11.5px;color:var(--muted)}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;padding:12px 0 clamp(32px,6vw,64px)}
+.feat{padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;transition:border-color .15s,transform .15s}
+.feat:hover{border-color:var(--accent-line);transform:translateY(-2px)}
+.feat i{display:grid;place-items:center;width:34px;height:34px;margin-bottom:12px;border-radius:9px;font-style:normal;font-size:16px;
+  background:var(--surface);border:1px solid var(--line-2)}
+.feat h3{margin:0 0 5px;font-size:14px;letter-spacing:-.01em}
+.feat p{margin:0;font-size:12.5px;line-height:1.55;color:var(--muted)}
+
+/* ---- inner pages ---- */
+.page{padding:clamp(26px,6vw,64px) 0 56px}
+.page h2{margin:0;font-size:clamp(1.55rem,4.2vw,2.3rem);line-height:1.1;letter-spacing:-.035em}
+.sbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:22px 0 16px}
+.seg2{display:inline-grid;grid-auto-flow:column;gap:3px;padding:3px;background:var(--surface);border:1px solid var(--line);border-radius:9px}
+.seg2 button{min-height:34px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.seg2 button:hover{color:var(--ink-2)}
+.seg2 button.on{background:var(--raised);color:var(--ink);box-shadow:0 0 0 1px var(--line-2)}
+.sbar input{flex:1 1 200px;min-width:0;min-height:40px;padding:0 12px;border:1px solid var(--line-2);border-radius:8px;
+  background:var(--surface);color:var(--ink);font:inherit;font-size:16px;outline:0}
+.sbar input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-wash)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px}
+.scard{display:flex;flex-direction:column;gap:10px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  transition:border-color .15s,transform .15s}
+.scard:hover{border-color:var(--accent-line);transform:translateY(-2px)}
+.scard h3{margin:0;font-size:14.5px;letter-spacing:-.01em}
+.sc-host{font-size:11.5px;color:var(--muted);overflow-wrap:anywhere}
+.sc-tags{display:flex;flex-wrap:wrap;gap:6px}
+.scard .btn{margin-top:auto;align-self:flex-start}
+.sgrid .empty{grid-column:1/-1}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:24px 0 0;padding:0;list-style:none;counter-reset:s}
+.how li{counter-increment:s;padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.how li::before{content:counter(s);display:grid;place-items:center;width:26px;height:26px;margin-bottom:12px;border-radius:50%;
+  font-size:12px;font-weight:700;background:var(--accent-wash);border:1px solid var(--accent-line);color:var(--accent)}
+.how h3{margin:0 0 5px;font-size:14px}.how p{margin:0;font-size:12.5px;line-height:1.55;color:var(--muted)}
+.page h3.sec{margin:38px 0 6px;font-size:15px;letter-spacing:-.01em}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:48px;cursor:pointer;list-style:none;font-size:13.5px;font-weight:600}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:18px;color:var(--muted);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{margin:0 0 16px;max-width:70ch;font-size:13px;line-height:1.65;color:var(--ink-2)}
+.sitefoot{padding:18px 0 calc(28px + env(safe-area-inset-bottom));border-top:1px solid var(--line);color:var(--muted);font-size:11.5px;line-height:1.65}
+footer{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+
+/* Browse: react to the width of the results column, not just the screen */
+#v-browse main{container:results / inline-size}
+@container results (max-width:620px){
+  .card{grid-template-columns:48px minmax(0,1fr);gap:10px 12px;padding:12px 2px}
+  .thumb{width:48px;height:48px}
+  .buy{grid-column:1/-1;justify-content:space-between;gap:12px;padding-top:2px}
+  .price{min-width:0;text-align:left}
+  .srow{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:10px}
+  .srow .btn{grid-column:1/-1}
+  .srow .sprice{text-align:right}
+}
+@media(max-width:959px){
+  form input{font-size:16px}              /* stops iOS Safari from zooming on focus */
+  .hero{padding-top:14px}
+}
+@supports (height:100dvh){
+  @media(min-width:960px){.hero{height:calc(100dvh - var(--nav-h))}#v-browse.on{min-height:calc(100dvh - var(--nav-h))}}
+}
+@media(max-width:380px){
+  .cats button,.seg button{font-size:10.5px;padding:0 4px}
+  .buy{flex-wrap:wrap}
+  .btns{width:100%}.btns .btn{flex:1}
+}
+.hero .logo{display:none}                       /* the navbar already shows the brand */
+@media(max-width:959px){.hero h1{margin-top:0}}
+#out{scroll-margin-top:calc(var(--nav-h) + 10px)}
+</style>
+</head>
+<body>
+<nav class="top" id="top" aria-label="Main"><div class="top-in">
+  <a class="brand" href="#home"><i>⚡</i><span>Price Finder</span></a>
+  <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+  <div class="menu" id="menu">
+    <a href="#home" data-v="home">Home</a>
+    <a href="#browse" data-v="browse">Browse</a>
+    <a href="#stores" data-v="stores">Stores<em id="storeCount"></em></a>
+    <a href="#about" data-v="about">About</a>
+    <a class="cta" href="#browse">Search parts ↗</a>
+  </div>
+</div></nav>
+
+<section id="v-home" class="view on" aria-label="Home">
+  <div class="wrap">
+    <div class="home-hero">
+      <p class="eyebrow">Electronics &amp; Arduino · Egypt</p>
+      <h1 class="big">Two stores.<br>One search. <span>Cheapest first.</span></h1>
+      <p class="lead">Type a part, like Arduino Uno, MAX30102 or ESP32, and see live prices in EGP from Makers Electronics and Most Electronics, sorted so the best deal is on top.</p>
+      <form class="home-search" id="hf" autocomplete="off">
+        <input id="hq" placeholder="Arduino Uno, ESP32, MAX30102…" aria-label="Part name">
+        <button>Search ↗</button>
+      </form>
+      <div class="quick" id="quick"></div>
+      <div class="stats">
+        <div class="stat"><b id="statStores">–</b><span>stores searched</span></div>
+        <div class="stat"><b>⇅</b><span>sorted by price</span></div>
+        <div class="stat"><b>EGP</b><span>live local prices</span></div>
+        <div class="stat"><b>3D</b><span>part viewer on every result</span></div>
+      </div>
+    </div>
+    <div class="feats">
+      <div class="feat"><i>💸</i><h3>Cheapest first</h3><p>Every result is sorted by price. Out-of-stock items drop to the bottom.</p></div>
+      <div class="feat"><i>🧠</i><h3>Typo-proof search</h3><p>“arduino un” becomes Arduino Uno. Wrong part numbers are corrected, and you can always search exactly what you typed.</p></div>
+      <div class="feat"><i>🧩</i><h3>Electronics only</h3><p>Arduino, sensors, modules and components. A phone or a pizza is politely turned away.</p></div>
+      <div class="feat"><i>🛰️</i><h3>Both stores at once</h3><p>If one store is down, the other still answers and you are told who was missing.</p></div>
+    </div>
+  </div>
+</section>
+
+<div id="v-browse" class="view" aria-label="Browse">
+<header class="hero"><div class="wrap">
+  <div class="logo"><i>⚡</i> Price Finder</div>
+  <h1>Compare electronics prices</h1>
+  <p class="sub">Search any part and see what Makers Electronics and Most Electronics sell it for, sorted from cheapest to most expensive.</p>
+  <form id="f" autocomplete="off">
+    <input id="q" placeholder="Arduino Uno, ESP32, NE555…" autofocus>
+    <button>Search</button>
+  </form>
+  <div class="chips" id="chips"></div>
+</div></header>
+
+<main class="wrap">
+  <div id="banner" class="banner"></div>
+  <div id="note" class="note"></div>
+  <div class="bar" id="bar">
+    <div><b id="cnt"></b> <span id="qtxt"></span></div>
+    <select id="sort" aria-label="Sort results">
+      <option value="asc">Price: low to high</option>
+      <option value="desc">Price: high to low</option>
+    </select>
+  </div>
+  <div id="out" class="grid">
+    <div class="empty"><b>Start with a part name</b>Results appear here, cheapest first.</div>
+  </div>
+</main>
+<footer>Live prices (EGP) from Makers Electronics and Most Electronics. Prices and stock change, so confirm on the seller's page.</footer>
+</div>
+
+<section id="v-stores" class="view" aria-label="Stores">
+  <div class="wrap page">
+    <h2>Stores we search</h2>
+    <p class="lead">Each store is read through its public product search, so prices are live. Stores that do not answer are skipped, never guessed.</p>
+    <div class="sbar">
+      <input id="storeQ" type="search" placeholder="Filter stores…" aria-label="Filter stores">
+    </div>
+    <div class="sgrid" id="storeGrid"><div class="empty"><b>Loading stores…</b></div></div>
+  </div>
+  <div class="wrap"><div class="sitefoot">Store list comes from <code>stores.json</code>. Run <code>node check-stores.js</code> to see which ones answer right now.</div></div>
+</section>
+
+<section id="v-about" class="view" aria-label="About">
+  <div class="wrap page">
+    <h2>How Price Finder works</h2>
+    <p class="lead">A small tool for makers and builders in Egypt: one search box instead of two store tabs.</p>
+    <ol class="how">
+      <li><h3>You search a part</h3><p>Type a name or a part number. Typos and half-typed words are fixed for you.</p></li>
+      <li><h3>We ask every store</h3><p>The same question goes to both stores at the same time. Answers are merged into one list.</p></li>
+      <li><h3>You compare and buy</h3><p>Cheapest first, with stock status. “Open” takes you to the seller's own page to order.</p></li>
+    </ol>
+    <h3 class="sec">Questions</h3>
+    <div class="faq">
+      <details><summary>Why does a result say “Price not listed”?</summary><p>Some stores hide the price for products with several options, or ask you to contact them. We show the product anyway and put it last, instead of showing a wrong 0.</p></details>
+      <details><summary>Why was my search turned away?</summary><p>Price Finder only searches electronics parts. If your words look like something else, you will get suggestions.</p></details>
+      <details><summary>It changed my part number. Can I see the original?</summary><p>Yes. When we correct a search, a line above the results shows what we searched and a link lets you search only for what you typed.</p></details>
+      <details><summary>What does “a store didn't answer” mean?</summary><p>A store was offline, slow or blocked the request. The results come from the other store. Try again in a minute.</p></details>
+    </div>
+  </div>
+  <div class="wrap"><div class="sitefoot">Prices are read live from each store and can change at any moment. Always confirm on the seller's page before you pay.</div></div>
+</section>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CHIPS = {
+  electronics: ['Arduino Uno','Arduino Nano','ESP32','Raspberry Pi','Jumper wires','Breadboard','Resistors kit','Capacitor','Transistor','NE555 IC','L298N driver','Servo motor','Relay module','Sensor module'],
+};
+const HOLD = { electronics: 'Arduino Uno, ESP32, NE555, MAX30102…' };
+let cat = 'electronics';
+function drawChips() {
+  $('#chips').innerHTML = CHIPS[cat].map(c => `<button type="button" class="chip">${esc(c)}</button>`).join('');
+  $('#q').placeholder = HOLD[cat];
+  document.querySelectorAll('#chips .chip').forEach(b => b.onclick = () => { $('#q').value = b.textContent; $('#f').requestSubmit(); });
+}
+drawChips();
+document.querySelectorAll('#cats button').forEach(b => b.onclick = () => {
+  cat = b.dataset.c; document.querySelectorAll('#cats button').forEach(x => x.classList.toggle('on', x === b));
+  drawChips(); $('#q').value = ''; data = []; clearErr(); $('#bar').style.display = 'none'; $('#note').innerHTML = '';
+  $('#out').innerHTML = '<div class="empty"><b>' + (cat === 'pc' ? 'Search PC hardware' : 'Search electronics & Arduino parts') + '</b>Results appear here, cheapest first.</div>';
+});
+
+let data = [], lastQ = '', note = null, region = 'eg', forceExact = false;
+document.querySelectorAll('#seg button').forEach(b => b.onclick = () => { region = b.dataset.r; document.querySelectorAll('#seg button').forEach(x => x.classList.toggle('on', x === b)); if ($('#q').value.trim()) $('#f').requestSubmit(); });
+const showErr = m => { const b = $('#banner'); b.className = 'banner err'; b.textContent = m; };
+const clearErr = () => { const b = $('#banner'); if (b.classList.contains('err')) { b.className = 'banner'; b.textContent = ''; } };
+$('#sort').onchange = render;
+
+$('#f').onsubmit = async e => {
+  e.preventDefault();
+  const q = $('#q').value.trim(); if (!q) return;
+  const exactNow = forceExact; lastQ = q; clearErr(); $('#bar').style.display = 'none';
+  $('#out').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+  try {
+    const r = await fetch('/api/search?cat=' + cat + (forceExact ? '&exact=1' : '') + '&q=' + encodeURIComponent(q));
+    const j = await r.json();
+    if (j.rejected) {
+      $('#bar').style.display = 'none'; $('#note').innerHTML = ''; data = [];
+      const other = j.wrongCategory;
+      $('#out').innerHTML = other
+        ? `<div class="empty"><b>${esc(j.error)}</b>“${esc(q)}” belongs to the other tab.<div class="sugs"><button type="button" class="chip dark" id="sw">Switch to ${other === 'pc' ? 'PC Hardware' : 'Electronics'} and search</button></div></div>`
+        : `<div class="empty"><b>Hardware parts only</b>“${esc(q)}” doesn't look like a part in this category. Try one of these:
+        <div class="sugs">${(j.suggestions || []).map(x => `<button type="button" class="chip dark">${esc(x)}</button>`).join('')}</div></div>`;
+      if (other) $('#sw').onclick = () => { document.querySelector(`#cats button[data-c="${other}"]`).click(); $('#q').value = q; $('#f').requestSubmit(); };
+      document.querySelectorAll('.sugs .chip:not(#sw)').forEach(b => b.onclick = () => { $('#q').value = b.textContent; $('#f').requestSubmit(); });
+      return;
+    }
+    if (j.error) throw new Error(j.error);
+    if (j.warnings && j.warnings.length) { const names = j.warnings.map(w => w.split(':')[0]); showErr(`${names.length} store${names.length > 1 ? 's' : ''} didn't answer (${names.slice(0, 4).join(', ')}${names.length > 4 ? ' and ' + (names.length - 4) + ' more' : ''}). Results come from the other store.`); } else clearErr();
+    forceExact = false; data = j.results; lastQ = j.searched || q; note = j.corrected ? { from: j.original, to: j.searched } : null; render();
+  } catch (err) {
+    $('#out').innerHTML = '<div class="empty"><b>Something went wrong</b>Check the message above and try again.</div>';
+    showErr('Error: ' + err.message);
+  }
+};
+
+function render() {
+  const out = $('#out'); out.innerHTML = '';
+  if (!data.length) { $('#note').innerHTML = ''; $('#bar').style.display = 'none'; out.innerHTML = `<div class="empty"><b>No results</b>Try a different name or a more specific model.</div>`; return; }
+  const asc = $('#sort').value === 'asc';
+  const list = [...data].sort((a, b) => ((a.inStock === false) - (b.inStock === false)) || (asc ? (a.price ?? 1e18) - (b.price ?? 1e18) : (b.price ?? -1) - (a.price ?? -1)));
+  $('#bar').style.display = 'flex'; $('#cnt').textContent = list.length + ' results'; $('#qtxt').textContent = 'for “' + lastQ + '”';
+  $('#note').innerHTML = note ? `Showing results for <b>${esc(note.to)}</b> <span>(you typed “${esc(note.from)}”)</span> · <a href="#" id="exactlink">Search only for “${esc(note.from)}”</a>` : '';
+  const el = $('#exactlink'); if (el) el.onclick = (ev) => { ev.preventDefault(); forceExact = true; $('#q').value = note.from; $('#f').requestSubmit(); };
+
+  list.forEach(p => {
+    const hasLink = p.link && p.link !== '#';
+    const d = document.createElement('div'); d.className = 'card';
+    d.innerHTML = `
+      <div class="thumb">${p.image ? `<img loading="lazy" src="${esc(p.image)}" alt="">` : '<span>🔌</span>'}</div>
+      <div>
+        <div class="title">${esc(p.title)}</div>
+        <div class="meta">${p.seller ? `<span class="tag">${esc(p.seller)}</span>` : ''}${p.inStock === false ? '<span class="tag out">Out of stock</span>' : p.inStock === true ? '<span class="tag in">In stock</span>' : ''}${p.rating ? `<span>⭐ ${esc(p.rating)}${p.reviews ? ' (' + esc(p.reviews) + ')' : ''}</span>` : ''}</div>
+      </div>
+      <div class="buy">
+        <div class="price ${p.price ? '' : 'noprice'}">${esc(p.price ? p.priceText : 'Price not listed')}</div>
+        <div class="btns">
+          ${p.sellersToken ? '<button class="btn" data-act="sellers">All sellers</button>' : ''}
+          ${hasLink ? `<a class="btn pri" href="${esc(p.link)}" target="_blank" rel="noopener">Open ↗</a>` : ''}
+        </div>
+      </div>
+      <div class="sellers"></div>`;
+    const box = d.querySelector('.sellers'), btn = d.querySelector('[data-act=sellers]');
+    if (btn) btn.onclick = async () => {
+      if (box.style.display === 'block') { box.style.display = 'none'; btn.textContent = 'All sellers'; return; }
+      box.style.display = 'block'; btn.textContent = 'Hide sellers'; box.innerHTML = '<div class="ssub">Loading sellers…</div>';
+      try {
+        const r = await fetch(`/api/sellers?token=${encodeURIComponent(p.sellersToken || '')}&id=${encodeURIComponent(p.id)}`);
+        const j = await r.json(); if (j.error) throw new Error(j.error);
+        let s = j.sellers;
+        if (!s.length && p.seller) s = [{ seller: p.seller, price: p.price, priceText: p.priceText, link: p.link }];
+        s.sort((a, b) => (a.price ?? 1e18) - (b.price ?? 1e18));
+        box.innerHTML = s.length ? s.map((x, k) => `
+          <div class="srow ${k === 0 ? 'first' : ''}">
+            <div><span class="sname">${esc(x.seller)}</span>${k === 0 ? '<span class="badge">Cheapest</span>' : ''}
+              <div class="ssub">${[x.shipping, x.rating ? '⭐ ' + x.rating : ''].filter(Boolean).map(esc).join(' · ')}</div></div>
+            <div class="sprice">${esc(x.priceText || '—')}</div>
+            ${x.link && x.link !== '#' ? `<a class="btn" href="${esc(x.link)}" target="_blank" rel="noopener">Visit ↗</a>` : '<span></span>'}
+          </div>`).join('') : '<div class="ssub">No sellers available for this item.</div>';
+      } catch (err) { box.innerHTML = `<div class="ssub" style="color:var(--err)">Error: ${esc(err.message)}</div>`; }
+    };
+    out.appendChild(d);
+  });
+}
+</script>
+<!-- v3d:additive -->
+<script>
+/* 3D part viewer. Added feature: everything above this block is untouched.
+   Three.js loads lazily from a CDN on first open, so the page keeps working with no network. */
+(function () {
+  'use strict';
+  var CDN = 'https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js';
+  var reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  /* ---------- lazy three.js ---------- */
+  var loading = null;
+  function loadThree() {
+    if (window.THREE) return Promise.resolve(window.THREE);
+    if (loading) return loading;
+    loading = new Promise(function (res, rej) {
+      var s = document.createElement('script'), done = false;
+      var to = setTimeout(function () { if (!done) { done = true; rej(new Error('timeout')); } }, 9000);
+      s.src = CDN; s.async = true;
+      s.onload = function () {
+        if (done) return; done = true; clearTimeout(to);
+        if (window.THREE) res(window.THREE); else rej(new Error('empty'));
+      };
+      s.onerror = function () { if (done) return; done = true; clearTimeout(to); rej(new Error('blocked')); };
+      document.head.appendChild(s);
+    });
+    return loading;
+  }
+
+  /* ---------- part type from the result title ---------- */
+  function partType(title) {
+    var s = ' ' + String(title || '').toLowerCase() + ' ';
+    function has() { for (var i = 0; i < arguments.length; i++) if (s.indexOf(arguments[i]) > -1) return true; return false; }
+    if (has('motherboard', 'mainboard', 'atx board')) return 'mobo';
+    if (has('cooler', 'heatsink', 'heat sink', 'water block', 'liquid cool', ' aio ')) return 'cooler';
+    if (has('rtx', 'gtx', 'geforce', 'radeon', 'rx 5', 'rx 6', 'rx 7', 'rx 9', 'graphics card', 'gpu', 'quadro')) return 'gpu';
+    if (has('ssd', 'nvme', 'm.2', 'hard drive', ' hdd', 'sata')) return 'ssd';
+    if (has('ram', 'ddr3', 'ddr4', 'ddr5', 'dimm', 'memory')) return 'ram';
+    if (has('ryzen', 'core i3', 'core i5', 'core i7', 'core i9', 'core ultra', 'intel core', 'processor', 'cpu', 'threadripper')) return 'cpu';
+    if (has('power supply', 'psu', 'smps', '80 plus', '80+', 'watt')) return 'psu';
+    if (has('monitor', 'display', 'screen', ' lcd', 'led tv')) return 'monitor';
+    if (has('keyboard', 'keypad', 'mechanical switch')) return 'keyboard';
+    if (has('arduino', 'esp32', 'esp8266', 'raspberry', 'pico', 'stm32', 'nano', 'uno', 'mega', 'breadboard', 'jumper', 'sensor', 'module', 'relay', 'servo', 'motor', 'ne555', 'l298n', 'resistor', 'capacitor', 'transistor', ' ic ', 'dht', 'oled', 'board')) return 'board';
+    return 'generic';
+  }
+
+  /* ---------- procedural models ---------- */
+  function build(T, kind, accent) {
+    var g = new T.Group();
+    function M(c, m, r) { return new T.MeshStandardMaterial({ color: c, metalness: m == null ? .5 : m, roughness: r == null ? .5 : r }); }
+    var pcb = M(0x0b3d2c, .12, .72), pcbB = M(0x0c0d10, .22, .78);
+    var gold = M(0xc9a13a, .95, .28), chip = M(0x1b1f26, .32, .52);
+    var black = M(0x0f1114, .35, .6), metal = M(0x9aa3b2, .95, .26);
+    var dark = M(0x23272e, .8, .42), acc = M(accent, .35, .45);
+    var glow = new T.MeshStandardMaterial({ color: accent, emissive: new T.Color(accent), emissiveIntensity: .85, metalness: .25, roughness: .4 });
+
+    function box(w, h, d, mat, x, y, z) {
+      var m = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
+      m.position.set(x || 0, y || 0, z || 0); g.add(m); return m;
+    }
+    function cyl(rt, rb, h, seg, mat, x, y, z, rot) {
+      var m = new T.Mesh(new T.CylinderGeometry(rt, rb, h, seg || 20), mat);
+      m.position.set(x || 0, y || 0, z || 0);
+      if (rot) m.rotation.set(rot[0] || 0, rot[1] || 0, rot[2] || 0);
+      g.add(m); return m;
+    }
+    function fan(x, y, z, r, matFrame, matBlade, rx, ry, rz) {
+      var f = new T.Group();
+      var ring = new T.Mesh(new T.TorusGeometry(r, r * .085, 10, 30), matFrame);
+      ring.rotation.x = Math.PI / 2; f.add(ring);
+      f.add(new T.Mesh(new T.CylinderGeometry(r * .27, r * .27, r * .18, 18), matFrame));
+      for (var i = 0; i < 7; i++) {
+        var b = new T.Mesh(new T.BoxGeometry(r * .86, r * .05, r * .2), matBlade);
+        var a = i / 7 * Math.PI * 2;
+        b.position.set(Math.cos(a) * r * .5, 0, Math.sin(a) * r * .5);
+        b.rotation.y = -a; b.rotation.x = .22; f.add(b);
+      }
+      f.position.set(x || 0, y || 0, z || 0);
+      f.rotation.set(rx || 0, ry || 0, rz || 0);
+      g.add(f); return f;
+    }
+
+    if (kind === 'gpu') {
+      box(2.3, .07, .98, pcbB, 0, 0, 0);
+      box(2.34, .1, .99, black, 0, .16, 0);
+      box(2.3, .26, .1, black, 0, .3, .44);
+      box(2.3, .26, .1, black, 0, .3, -.44);
+      box(.34, .26, .98, black, -1.05, .3, 0);
+      box(.34, .26, .98, black, 1.05, .3, 0);
+      box(2.3, .06, .98, black, 0, .42, 0);
+      fan(-.56, .45, 0, .36, dark, black);
+      fan(.56, .45, 0, .36, dark, black);
+      box(2.28, .05, .96, dark, 0, -.055, 0);
+      box(.95, .03, .06, gold, -.62, -.02, .47);
+      box(.2, .11, .07, black, .78, .06, .47);
+      box(1.5, .02, .03, glow, 0, .3, .5);
+    } else if (kind === 'ram') {
+      box(2.4, .06, .58, pcbB, 0, 0, 0);
+      for (var r1 = 0; r1 < 8; r1++) box(.2, .05, .4, chip, -1.02 + r1 * .29, .06, 0);
+      box(2.1, .03, .07, gold, 0, -.012, .3);
+      box(2.4, .014, .06, glow, 0, .1, -.26);
+    } else if (kind === 'ssd') {
+      var ssdPcb = M(0x123044, .25, .68), ssdChip = M(0x2a3140, .45, .4);
+      box(2.0, .05, .62, ssdPcb, 0, 0, 0);
+      box(.5, .055, .34, ssdChip, -.36, .052, 0);
+      box(.44, .055, .34, ssdChip, .22, .052, 0);
+      box(.44, .055, .34, ssdChip, .74, .052, 0);
+      box(.42, .03, .5, gold, -.79, -.008, 0);
+      box(.66, .014, .18, acc, .16, .058, .06);
+    } else if (kind === 'cpu') {
+      box(1.0, .05, 1.0, pcb, 0, 0, 0);
+      box(.66, .02, .66, dark, 0, .014, 0);
+      box(.62, .1, .62, metal, 0, .07, 0);
+      box(.1, .03, .1, gold, .38, .03, -.38);
+      box(.86, .02, .86, gold, 0, -.035, 0);
+    } else if (kind === 'psu') {
+      box(1.7, 1.0, 1.35, dark, 0, 0, 0);
+      fan(0, .51, 0, .44, black, chip);
+      for (var r2 = 0; r2 < 5; r2++) box(1.5, .02, .02, metal, 0, .57, -.36 + r2 * .18);
+      box(.8, .26, .02, acc, 0, -.14, .69);
+      for (var c1 = 0; c1 < 3; c1++) cyl(.045, .045, .5, 10, black, -.55 + c1 * .24, -.55, .72, [Math.PI / 2.4, 0, 0]);
+    } else if (kind === 'cooler') {
+      box(.66, .1, .66, metal, 0, -.62, 0);
+      for (var f1 = 0; f1 < 14; f1++) box(1.0, .018, .52, metal, 0, -.5 + f1 * .068, 0);
+      for (var p1 = 0; p1 < 4; p1++) cyl(.028, .028, .95, 10, gold, -.3 + p1 * .2, -.2, -.17);
+      box(.14, 1.0, 1.0, black, .62, -.05, 0);
+      fan(.62, -.05, 0, .4, dark, chip, 0, 0, -Math.PI / 2);
+    } else if (kind === 'monitor') {
+      box(2.0, 1.16, .06, black, 0, .3, 0);
+      box(1.9, 1.05, .02, new T.MeshStandardMaterial({ color: 0x0a1420, emissive: new T.Color(0x1b2b4d), emissiveIntensity: 1.2, metalness: .1, roughness: .35 }), 0, .3, .04);
+      cyl(.06, .06, .5, 12, dark, 0, -.22, 0);
+      box(.62, .04, .34, dark, 0, -.46, 0);
+      box(1.5, .02, .03, glow, 0, -.24, .05);
+    } else if (kind === 'keyboard') {
+      box(2.2, .14, .72, black, 0, 0, 0);
+      for (var kr = 0; kr < 5; kr++) for (var kc = 0; kc < 15; kc++) {
+        var isAcc = (kr === 0 && (kc === 0 || kc === 14)) || (kr === 4 && kc === 7);
+        box(.115, .05, .11, isAcc ? glow : chip, -1.0 + kc * .145, .1, -.26 + kr * .13);
+      }
+      box(2.24, .02, .02, glow, 0, .06, .37);
+    } else if (kind === 'mobo') {
+      var slot = M(0x3c4453, .55, .4);
+      box(1.6, .06, 1.95, pcbB, 0, 0, 0);
+      box(.56, .07, .56, metal, -.28, .07, -.5);
+      for (var s1 = 0; s1 < 4; s1++) box(.06, .1, .92, slot, .12 + s1 * .13, .09, -.5);
+      box(1.0, .08, .1, slot, -.2, .07, .1);
+      box(.9, .07, .09, slot, -.2, .06, .36);
+      box(.34, .1, .34, dark, .3, .07, .56);
+      box(.28, .02, .28, glow, .3, .13, .56);
+      box(.9, .14, .07, dark, -.3, .1, -.95);
+    } else if (kind === 'board') {
+      box(1.72, .09, 1.12, pcb, 0, 0, 0);
+      box(.66, .075, .46, chip, -.06, .082, -.02);
+      for (var h1 = 0; h1 < 10; h1++) {
+        box(.055, .085, .055, gold, -.72 + h1 * .155, .09, .5);
+        box(.055, .085, .055, gold, -.72 + h1 * .155, .09, -.5);
+      }
+      box(.34, .24, .26, metal, -.76, .13, .02);
+      cyl(.13, .13, .2, 16, black, .72, .12, .1, [0, 0, Math.PI / 2]);
+      cyl(.075, .075, .24, 16, black, .46, .18, -.28);
+      cyl(.075, .075, .24, 16, black, .62, .18, -.28);
+      box(.14, .06, .14, glow, .5, .1, .4);
+      box(1.3, .012, .1, dark, 0, .052, -.18);
+    } else {
+      box(1.3, .07, .9, pcbB, 0, 0, 0);
+      box(.5, .07, .4, chip, -.16, .07, 0);
+      box(.3, .07, .3, chip, .42, .07, -.2);
+      box(.9, .03, .5, gold, 0, -.008, 0);
+      box(.24, .02, .24, glow, .42, .11, .22);
+    }
+
+    var bb = new T.Box3().setFromObject(g);
+    var size = bb.getSize(new T.Vector3());
+    var ctr = bb.getCenter(new T.Vector3());
+    g.position.sub(ctr);
+    var maxDim = Math.max(size.x, size.y, size.z) || 1;
+    g.scale.setScalar(2 / maxDim);
+    return g;
+  }
+
+  function envMap(T, renderer) {
+    var c = document.createElement('canvas'); c.width = 64; c.height = 64;
+    var x = c.getContext('2d');
+    var grad = x.createLinearGradient(0, 0, 0, 64);
+    grad.addColorStop(0, '#9aa3b8'); grad.addColorStop(.42, '#2b3140');
+    grad.addColorStop(.52, '#12151b'); grad.addColorStop(1, '#05070a');
+    x.fillStyle = grad; x.fillRect(0, 0, 64, 64);
+    x.fillStyle = 'rgba(255,255,255,.9)'; x.fillRect(5, 6, 20, 11);
+    x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(40, 10, 12, 7);
+    var tex = new T.CanvasTexture(c);
+    tex.mapping = T.EquirectangularReflectionMapping;
+    var pm = new T.PMREMGenerator(renderer);
+    pm.compileEquirectangularShader();
+    var env = pm.fromEquirectangular(tex).texture;
+    tex.dispose(); pm.dispose();
+    return env;
+  }
+
+  /* ---------- modal ---------- */
+  var el = null, st = null, lastFocus = null;
+
+  function ui() {
+    if (el) return el;
+    el = document.createElement('div');
+    el.className = 'v3d';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-label', '3D view');
+    el.innerHTML =
+      '<div class="v3d-bd" data-close="1"></div>' +
+      '<div class="v3d-panel" tabindex="-1">' +
+        '<div class="v3d-head"><div class="v3d-hx"><div class="v3d-k">3D view</div><div class="v3d-t"></div></div>' +
+        '<button type="button" class="v3d-x" data-close="1" aria-label="Close 3D view">\u2715</button></div>' +
+        '<div class="v3d-stage"><canvas></canvas>' +
+          '<div class="v3d-fb"><img alt=""><p>3D preview needs a connection. Here is the part image instead.</p></div>' +
+        '</div>' +
+        '<div class="v3d-foot">Drag to rotate \u00b7 Scroll or pinch to zoom</div>' +
+      '</div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && e.target.closest('[data-close]')) close();
+    });
+    return el;
+  }
+
+  function setZoom(z) { if (st) st.zoom = Math.max(.55, Math.min(2.8, z)); }
+
+  function fitDist(rx) {
+    if (!st) return 6;
+    var sy = Math.sin(rx), cy = Math.cos(rx);
+    var vf = Math.tan(st.camera.fov * Math.PI / 360);
+    var hf = vf * st.camera.aspect;
+    var ry = Math.cos(st.rotY), rz = Math.sin(st.rotY);
+    var need = 0;
+    for (var i = 0; i < st.corners.length; i++) {
+      var p = st.corners[i];
+      var x = p.x * ry + p.z * rz;
+      var z = -p.x * rz + p.z * ry;
+      var depth = p.y * sy + z * cy;
+      var hx = Math.abs(x) / hf;
+      var hy = Math.abs(p.y * cy - z * sy) / vf;
+      var req = depth + (hx > hy ? hx : hy);
+      if (req > need) need = req;
+    }
+    return need * 1.06;
+  }
+
+  function draw() {
+    if (!st) return;
+    var rx = Math.max(-1.15, Math.min(1.15, st.rotX));
+    var d = fitDist(rx) * st.zoom;
+    st.camera.position.set(0, Math.sin(rx) * d, Math.cos(rx) * d);
+    st.camera.lookAt(0, 0, 0);
+    st.group.rotation.y = st.rotY;
+    st.renderer.render(st.scene, st.camera);
+  }
+
+  function resize() {
+    if (!st) return;
+    var r = st.canvas.getBoundingClientRect();
+    var w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+    st.renderer.setSize(w, h, false);
+    st.camera.aspect = w / h;
+    st.camera.updateProjectionMatrix();
+    draw();
+  }
+
+  function loop(t) {
+    if (!st) return;
+    var dt = st.last ? Math.min(.05, (t - st.last) / 1000) : 0;
+    st.last = t;
+    if (!st.dragging) {
+      if (st.vel) { st.rotY += st.vel * dt; st.vel *= .93; if (Math.abs(st.vel) < .05) st.vel = 0; }
+      if (!reduce && !st.vel) st.rotY += .3 * dt;
+    }
+    draw();
+    st.raf = requestAnimationFrame(loop);
+  }
+
+  function start(T, kind, stage) {
+    var old = stage.querySelector('canvas');
+    var canvas = document.createElement('canvas');
+    if (old) stage.replaceChild(canvas, old); else stage.appendChild(canvas);
+
+    var accent = '#8b93ff';
+    try {
+      var cv = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+      if (cv) accent = cv;
+    } catch (e) {}
+
+    var renderer = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    if ('outputColorSpace' in renderer) renderer.outputColorSpace = T.SRGBColorSpace;
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+
+    var scene = new T.Scene();
+    scene.environment = envMap(T, renderer);
+    var camera = new T.PerspectiveCamera(34, 1, .1, 200);
+    scene.add(new T.HemisphereLight(0xc9d4ea, 0x0b0d11, .8));
+    var l1 = new T.DirectionalLight(0xffffff, 2.1); l1.position.set(3.2, 4.6, 3.4); scene.add(l1);
+    var l2 = new T.DirectionalLight(new T.Color(accent), 1.15); l2.position.set(-4, 1.6, -3); scene.add(l2);
+    var l3 = new T.DirectionalLight(0xffffff, .85); l3.position.set(-1.2, -3, -2); scene.add(l3);
+
+    var group = build(T, kind, accent);
+    scene.add(group);
+    var bb = new T.Box3().setFromObject(group);
+    var corners = [];
+    for (var ci = 0; ci < 8; ci++) {
+      corners.push(new T.Vector3((ci & 1) ? bb.max.x : bb.min.x, (ci & 2) ? bb.max.y : bb.min.y, (ci & 4) ? bb.max.z : bb.min.z));
+    }
+
+    st = { T: T, renderer: renderer, scene: scene, camera: camera, group: group, canvas: canvas,
+           corners: corners, rotX: .24, rotY: .68, zoom: 1, dragging: false, vel: 0, last: 0, raf: 0 };
+
+    /* gestures */
+    var pts = new Map(), last = null, pinch0 = 0, zoom0 = 1;
+    canvas.style.touchAction = 'none';
+    canvas.addEventListener('pointerdown', function (e) {
+      if (!st) return;
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      st.dragging = true; st.vel = 0; last = { x: e.clientX, y: e.clientY };
+      if (pts.size === 2) {
+        var a = Array.from(pts.values());
+        pinch0 = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); zoom0 = st.zoom;
+      }
+      e.preventDefault();
+    });
+    canvas.addEventListener('pointermove', function (e) {
+      if (!st || !pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size >= 2) {
+        var a = Array.from(pts.values());
+        var d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
+        if (pinch0 > 8) setZoom(zoom0 * (pinch0 / Math.max(d, 8)));
+        draw(); e.preventDefault(); return;
+      }
+      if (last) {
+        var dx = e.clientX - last.x, dy = e.clientY - last.y;
+        st.rotY += dx * .009;
+        st.rotX = Math.max(-1.15, Math.min(1.15, st.rotX - dy * .006));
+        st.vel = Math.max(-3, Math.min(3, dx * .4));
+        last = { x: e.clientX, y: e.clientY };
+      }
+      draw(); e.preventDefault();
+    });
+    function up(e) {
+      if (!st) return;
+      pts.delete(e.pointerId);
+      if (pts.size < 2) pinch0 = 0;
+      if (!pts.size) { st.dragging = false; last = null; }
+      else { var a = Array.from(pts.values()); last = { x: a[0].x, y: a[0].y }; }
+    }
+    canvas.addEventListener('pointerup', up);
+    canvas.addEventListener('pointercancel', up);
+    canvas.addEventListener('pointerleave', up);
+    canvas.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      setZoom(st.zoom * Math.exp(e.deltaY * .0012));
+      draw();
+    }, { passive: false });
+
+    try {
+      st.ro = new ResizeObserver(function () { resize(); });
+      st.ro.observe(stage);
+    } catch (e) {}
+    resize();
+    requestAnimationFrame(function () { resize(); st.raf = requestAnimationFrame(loop); });
+  }
+
+  function stop() {
+    if (!st) return;
+    cancelAnimationFrame(st.raf);
+    try { if (st.ro) st.ro.disconnect(); } catch (e) {}
+    try {
+      st.scene.traverse(function (o) {
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { m.dispose(); });
+      });
+      if (st.scene.environment) st.scene.environment.dispose();
+    } catch (e) {}
+    try { st.renderer.dispose(); } catch (e) {}
+    st = null;
+  }
+
+  function fail(imgSrc) {
+    var im = el.querySelector('.v3d-fb img');
+    if (imgSrc) { im.src = imgSrc; im.style.display = 'block'; } else { im.removeAttribute('src'); im.style.display = 'none'; }
+    el.classList.add('fb');
+  }
+
+  function openFor(card) {
+    var tEl = card.querySelector('.title');
+    var title = tEl ? (tEl.textContent || '').trim() : 'Part';
+    var im = card.querySelector('.thumb img');
+    var imgSrc = im ? (im.currentSrc || im.src || '') : '';
+    ui();
+    lastFocus = document.activeElement;
+    el.classList.remove('fb');
+    el.querySelector('.v3d-t').textContent = title;
+    el.classList.add('open');
+    document.documentElement.style.overflow = 'hidden';
+    var pnl = el.querySelector('.v3d-panel');
+    if (pnl && pnl.focus) pnl.focus();
+    stop();
+    var kind = partType(title);
+    var stage = el.querySelector('.v3d-stage');
+    loadThree().then(function (T) {
+      if (!el.classList.contains('open')) return;
+      try { start(T, kind, stage); } catch (err) { fail(imgSrc); }
+    }, function () { fail(imgSrc); });
+  }
+
+  function close() {
+    if (!el || !el.classList.contains('open')) return;
+    el.classList.remove('open');
+    el.classList.remove('fb');
+    stop();
+    document.documentElement.style.overflow = '';
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'Escape' || e.key === 'Esc') && el && el.classList.contains('open')) { e.preventDefault(); close(); }
+  });
+
+  /* open from the row: 3D button, thumbnail, or title */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var b = t.closest('.btn.b3d');
+    if (b) { var c1 = b.closest('.card'); if (c1) { e.preventDefault(); openFor(c1); } return; }
+    var hit = t.closest('.thumb, .title');
+    if (!hit) return;
+    var card = hit.closest('#out .card');
+    if (card) { e.preventDefault(); openFor(card); }
+  }, false);
+
+  /* put one quiet 3D button on every result row his renderer produces */
+  function decorate() {
+    var cards = document.querySelectorAll('#out .card');
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i];
+      if (c.getAttribute('data-v3d') === '1') continue;
+      c.setAttribute('data-v3d', '1');
+      var btns = c.querySelector('.btns');
+      if (!btns) {
+        btns = document.createElement('div'); btns.className = 'btns';
+        (c.querySelector('.buy') || c).appendChild(btns);
+      }
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn b3d';
+      btn.textContent = '3D';
+      btn.setAttribute('aria-label', 'View this part in 3D');
+      btns.insertBefore(btn, btns.firstChild);
+    }
+  }
+  var out = document.getElementById('out');
+  if (out) {
+    if (window.MutationObserver) {
+      new MutationObserver(function () { requestAnimationFrame(decorate); }).observe(out, { childList: true, subtree: true });
+    }
+    decorate();
+  }
+})();
+</script>
+
+<script>
+/* Pages, navbar and routing. Added on top of the search code above; it only calls into it through the DOM. */
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var VIEWS = ['home', 'browse', 'stores', 'about'];
+  var TITLES = { home: 'Price Finder · Compare electronics prices in Egypt', browse: 'Browse · Price Finder', stores: 'Stores · Price Finder', about: 'About · Price Finder' };
+
+  /* ---------- navbar ---------- */
+  var burger = $('#burger'), menu = $('#menu');
+  function setMenu(open) {
+    menu.classList.toggle('open', open);
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
+  burger.addEventListener('click', function () { setMenu(!menu.classList.contains('open')); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); burger.focus(); } });
+  document.addEventListener('click', function (e) { if (menu.classList.contains('open') && !e.target.closest('#top')) setMenu(false); });
+  window.addEventListener('resize', function () { if (window.innerWidth >= 760) setMenu(false); });
+
+  /* ---------- router ---------- */
+  function route() {
+    var raw = (location.hash || '#home').slice(1), i = raw.indexOf('?');
+    var name = i < 0 ? raw : raw.slice(0, i), params = new URLSearchParams(i < 0 ? '' : raw.slice(i + 1));
+    if (VIEWS.indexOf(name) < 0) name = 'home';
+    VIEWS.forEach(function (v) { $('#v-' + v).classList.toggle('on', v === name); });
+    $$('#menu a[data-v]').forEach(function (a) { if (a.dataset.v === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.title = TITLES[name];
+    if (name === 'home' && typeof cat !== 'undefined' && cat !== homeCat) { homeCat = cat; $$('#hcats button').forEach(function (x) { x.classList.toggle('on', x.dataset.c === homeCat); }); drawQuick(); }
+    setMenu(false);
+    window.scrollTo(0, 0);
+    if (name === 'stores') loadStores();
+    if (name === 'browse') {
+      var q = params.get('q'), c = params.get('c');
+      if (c && $('#cats button[data-c="' + c + '"]') && !$('#cats button[data-c="' + c + '"]').classList.contains('on')) $('#cats button[data-c="' + c + '"]').click();
+      if (q) { $('#q').value = q; history.replaceState(null, '', '#browse'); $('#f').requestSubmit(); }
+      else if (window.matchMedia('(hover:hover)').matches) $('#q').focus({ preventScroll: true });
+    }
+  }
+  window.addEventListener('hashchange', route);
+
+  /* ---------- home ---------- */
+  var homeCat = 'electronics';
+  function drawQuick() {
+    var list = (typeof CHIPS !== 'undefined' && CHIPS[homeCat]) ? CHIPS[homeCat].slice(0, 8) : [];
+    $('#quick').innerHTML = list.map(function (t) { return '<a class="chip" href="#browse?c=' + homeCat + '&q=' + encodeURIComponent(t) + '">' + esc(t) + '</a>'; }).join('');
+    $('#hq').placeholder = homeCat === 'pc' ? 'RTX 4060, Ryzen 5, DDR5 RAM…' : 'Arduino Uno, ESP32, MAX30102…';
+  }
+  $$('#hcats button').forEach(function (b) {
+    b.addEventListener('click', function () { homeCat = b.dataset.c; $$('#hcats button').forEach(function (x) { x.classList.toggle('on', x === b); }); drawQuick(); });
+  });
+  $('#hf').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = $('#hq').value.trim();
+    location.hash = '#browse?c=' + homeCat + (v ? '&q=' + encodeURIComponent(v) : '');
+  });
+  drawQuick();
+
+  /* ---------- stores page ---------- */
+  var stores = [], loaded = false, filt = 'all';
+  function host(u) { try { return new URL(u).host.replace(/^www\./, ''); } catch (e) { return u; } }
+  function renderStores() {
+    var q = $('#storeQ').value.trim().toLowerCase();
+    var list = stores.filter(function (s) { return (filt === 'all' || (s.categories || []).indexOf(filt) > -1) && (!q || (s.name + ' ' + s.base).toLowerCase().indexOf(q) > -1); });
+    $('#storeGrid').innerHTML = list.length ? list.map(function (s) {
+      return '<article class="scard"><h3>' + esc(s.name) + '</h3><div class="sc-host">' + esc(host(s.base)) + '</div>' +
+        '<div class="sc-tags">' + (s.categories || []).map(function (c) { return '<span class="tag">' + (c === 'pc' ? 'PC hardware' : 'Electronics') + '</span>'; }).join('') + '</div>' +
+        '<a class="btn" href="' + esc(s.base) + '" target="_blank" rel="noopener">Visit store ↗</a></article>';
+    }).join('') : '<div class="empty"><b>No stores match</b>Try another filter.</div>';
+  }
+  function loadStores() {
+    if (loaded) return Promise.resolve();
+    return fetch('/api/stores').then(function (r) { return r.json(); }).then(function (j) {
+      stores = j.stores || []; loaded = true;
+      $('#storeCount').textContent = stores.length || ''; $('#statStores').textContent = stores.length || '–';
+      renderStores();
+    }).catch(function () {
+      $('#storeGrid').innerHTML = '<div class="empty"><b>Could not load the store list</b>Restart the server with the latest <code>server.js</code>.</div>';
+    });
+  }
+  $$('#storeFilter button').forEach(function (b) {
+    b.addEventListener('click', function () { filt = b.dataset.f; $$('#storeFilter button').forEach(function (x) { x.classList.toggle('on', x === b); }); renderStores(); });
+  });
+  $('#storeQ').addEventListener('input', renderStores);
+
+  /* small screens: the search panel sits above the results, so scroll down to them once a search finishes */
+  var waiting = false;
+  $('#f').addEventListener('submit', function () { waiting = true; });
+  new MutationObserver(function () {
+    if (!waiting || window.innerWidth >= 960) return;
+    var done = $('#out .card, #out .empty');
+    if (!done) return;                                        /* still showing the loading placeholders */
+    waiting = false;
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) $('#out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else $('#out').scrollIntoView({ block: 'start' });
+  }).observe($('#out'), { childList: true });
+
+  loadStores();   /* fills the counters in the navbar and on the home page */
+  route();
+})();
+</script>
+</body>
+</html>
